@@ -1,0 +1,25 @@
+name: JANUS browser audio add-on package
+on:
+  push:
+    branches: [research/chat-audio-addon-r1]
+    paths: ['browser-addon/**', '.github/workflows/browser-audio-addon.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate syntax and extension manifest
+        run: |
+          for f in browser-addon/*.js; do node --check "$f"; done
+          node -e 'const a=require("./browser-addon/manifest.json"); if(a.manifest_version!==3 || a.host_permissions || a.externally_connectable || a.content_scripts || a.permissions.sort().join(",")!=="activeTab,offscreen,tabCapture") process.exit(1)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JANUS-Voice-Companion
+          path: browser-addon/
+          if-no-files-found: error
+          retention-days: 14
