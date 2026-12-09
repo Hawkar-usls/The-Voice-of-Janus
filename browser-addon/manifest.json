@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "JANUS Voice Companion",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "description": "Local audio playback for a user-selected ChatGPT web tab.",
+  "permissions": [
+    "activeTab",
+    "tabCapture",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Start or stop JANUS tab audio"
+  },
+  "options_ui": {
+    "page": "panel.html",
+    "open_in_tab": true
+  }
+}
