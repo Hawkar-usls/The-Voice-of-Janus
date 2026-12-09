@@ -1,0 +1,5 @@
+# JANUS Voice Companion R1
+
+Experimental Chrome 116+ desktop extension for ChatGPT web, not the native ChatGPT app. No server, microphone, recording, traffic interception, host permissions or outbound network calls. It captures only the selected tab after the user presses the toolbar icon. Open the extension options page for bypass, experimental resonance, muting the source for local WAV/MP3 playback, and the local audio file picker. The resonance is not the full Echo Pyramid implementation and the addon does not claim to synthesize a native JANUS voice. Use externally produced JANUS clips through the file picker. No automatic answer fetching, translation, installations, or native voice channel integration.
+
+To trial the unpacked folder: open chrome://extensions, enable Developer mode, use Load unpacked and choose this folder, then click the extension on a ChatGPT web tab. After the ON badge, confirm ordinary tab audio remains audible before switching modes. A second click stops the capture. A live Chrome playback test is required before calling this production-ready.
