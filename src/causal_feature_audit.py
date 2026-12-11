@@ -12,16 +12,18 @@ D=dt.timedelta(days=1)
 CUTOFF=dt.datetime(2026,12,11,tzinfo=UTC)
 TRAIN_END=dt.datetime(2026,11,25,tzinfo=UTC)
 TEST_START=dt.datetime(2026,12,2,tzinfo=UTC)
-TRAIN_START=dt.datetime(2026,11,1,tzinfo=UTC)
+TRAIN_START=dt.datetime(2026,10,1,tzinfo=UTC)
 REPO="Hawkar-usls/Janus-Demiurge"
 DEMI="b6067cf5b4a966856b7f117f5d0869016ea7bcc5"
 def date(x):return dt.datetime.fromisoformat(x.replace("Z","+00:00"))
 def sha(b):return hashlib.sha256(b).hexdigest()
 def main():
     p=argparse.ArgumentParser()
-    for k in ("parent","demi","out","registry"):p.add_argument("--"+k,type=Path,required=True)
+    for k in ("parent","demi","out","registry","memory"):p.add_argument("--"+k,type=Path,required=True)
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     binding=conductor_binding(a.parent);assert head(a.demi)==DEMI
+    memory=json.loads(a.memory.read_bytes());verify(memory)
+    assert memory['schema']=='janus.voice.feature_memory_route.v1' and memory['conductor']==binding
     sys.path.insert(0,str(a.demi.resolve()/"tools"))
     import epistemic_execution_gate as gate
     import fundamentum_truth_guard as fg
@@ -57,7 +59,6 @@ def main():
             assert x["base"]["repo"]["full_name"]==REPO
             if n in pool:duplicates+=1;continue
             if not TRAIN_START<=created or created+7*D>CUTOFF:continue
-            if not (created<TRAIN_END or created>=TEST_START):continue
             merged=date(x["merged_at"]) if x.get("merged_at") else None
             if merged is not None and merged<=created+D:continue
             user=x.get("user") or {}
@@ -67,11 +68,13 @@ def main():
                      "created_raw":x["created_at"],"merged_raw":x.get("merged_at"),"y":int(merged is not None and merged<=created+7*D),"source":source}
         if not items or date(items[-1]["created_at"])<TRAIN_START:break
     # Selection is deterministic on dates/number, never on future y.
-    train=sorted((x for x in pool.values() if date(x["created"])<TRAIN_END),key=lambda x:(x["created"],x["n"]))[-64:]
-    test=sorted((x for x in pool.values() if date(x["created"])>=TEST_START),key=lambda x:(x["created"],x["n"]))[:32]
+    eligible=sorted(pool.values(),key=lambda x:(x["created"],x["n"]))
+    # Choose by creation timestamps and maturity only, not target class balance.
+    test=eligible[-32:]
+    train=[x for x in eligible[:-32] if test and date(x["deadline"])<date(test[0]["landmark"])][-64:]
     def finish(status,extra):
         result=seal({"schema":"janus.voice.feature_audit.v1","status":status,"conductor":binding,
-            "prior_negative_receipt":prior["sha256"],"train_count":len(train),"test_count":len(test),
+            "prior_negative_receipt":prior["sha256"],"memory_receipt_sha256":memory["sha256"],"memory_source_overlap":sum(len(x["overlap_source_verified"]) for x in memory["queries"]),"memory_influence_on_feature_choice":False,"split_policy":"latest 32 eligible matured rows; earlier max64 with deadline before first test landmark","train_count":len(train),"test_count":len(test),
             "api_reads":reads,"wall_ns":time.monotonic_ns()-start,"duplicates":duplicates,
             "model_weights_changed":False,"neural_training":False,"causal_claim":False,
             "independent_ego":False,"production_admission":False,"gs_delta":0,**extra})
