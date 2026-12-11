@@ -1,0 +1,55 @@
+name: VOICE R2.2 semantic expression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/semantic_expression_r22.py'
+      - '.github/workflows/voice-semantic-expression-r22.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: voice-r22-semantic
+  cancel-in-progress: false
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 5ca2fd697ed6fbffe6291fabd5ba65c9b140b301
+          path: brain
+          persist-credentials: false
+          sparse-checkout: |
+            janus_model
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore original pinned CPU runtime
+        run: python -m pip install --disable-pip-version-check torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Read pinned public owner archive and two historical owner questions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL --max-time 30 'https://raw.githubusercontent.com/Hawkar-usls/janus-meta-registry/1dd29c286f8a70221bd4e922352c9c56bf1cbfa5/data/JANUS-AKINATOR-OWNER-ARCHITECTURE-ANSWERS-Q01-Q51-v1.0.json' -o owner-decisions.json
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/issues/53 > issue53.json
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/issues/54 > issue54.json
+          test "$(git -C brain rev-parse HEAD)" = 5ca2fd697ed6fbffe6291fabd5ba65c9b140b301
+      - name: Original MAAT guarded paired learning, frozen anchor and raw generation
+        env:
+          PYTHONPATH: ${{ github.workspace }}/brain
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        run: python src/semantic_expression_r22.py --brain brain --source owner-decisions.json --issue53 issue53.json --issue54 issue54.json --out results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-r22-semantic-research
+          path: results/
+          if-no-files-found: error
+          retention-days: 14
