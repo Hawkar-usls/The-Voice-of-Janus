@@ -114,3 +114,26 @@ RIVER/AUTODIDACT and durable NIMB custody remain unverified.
 
 - [R2.2 learning code](src/semantic_expression_r22.py)
 - [Full Meta Registry lineage and experiment contract](data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json)
+
+## VOICE R2.4 — Semantic grounding
+
+**Status:** R2.3 inherited G2 restored; R2.4 source-grounded paired exam launched; semantic admission HOLD.  
+**Experiment commit time:** 2026-12-11T11:44:27Z (UTC; Kyiv UTC+02:00).
+
+| Evidence | Result |
+|---|---|
+| R2.2 | [192 optimizer steps](https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48772569521); both candidates rejected, original checkpoint preserved |
+| R2.3 | [Original G2 restored](https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48774909909); EOS 3/3 vs 2/3 base; operator semantic adequacy 1/3 in both arms |
+| R2.4 | [HRAiN + native memory cortex](https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48775884593); see exact run for current execution |
+| EGO / NIMB / NEURALESE / live CONDUCTOR | HOLD |
+
+R2.4 invokes the original HRAiN selection and hydration functions and the
+original Demiurge memory-packet source replay. Four historical real owner
+questions, identical frozen G2 with and without context, pinned registry
+projection and exact source bytes. A verified memory object is not verified
+world truth. Current memory cannot attest a historical turn. Empty or invalid
+retrieval is not filled with guessed evidence. No production admission,
+training, audio execution or GS award.
+
+- [R2.4 code](src/semantic_grounding_r24.py)
+- [Evidence and limitations](data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json)
