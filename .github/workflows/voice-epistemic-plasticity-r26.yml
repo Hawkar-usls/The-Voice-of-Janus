@@ -1,0 +1,71 @@
+name: VOICE R2.6 epistemic plasticity
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/epistemic_plasticity_r26.py'
+      - '.github/workflows/voice-epistemic-plasticity-r26.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: voice-r26-plasticity
+  cancel-in-progress: false
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: f40ae61237e1f97d73bd664dee13547f3361e2e6
+          path: brain
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 890a69e7b9abd8fd0886515490b4f237ada05dcf
+          path: original-model
+          sparse-checkout: models/gen0002
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 6d2410dcc5aeea56d42b00826a55f60b5984d5a6
+          path: maat
+          sparse-checkout: janus_model
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned training receipt families and actual R2.5 exam artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL --max-time 30 'https://raw.githubusercontent.com/Hawkar-usls/janus-meta-registry/734620d67e08b4dcace236ce7abdd73c03b29a9b/data/JANUS-VOICE-R2-NATIVE-EXPRESSIVE-INTELLIGENCE-2026-12-11.json' -o evidence.json
+          gh api repos/Hawkar-usls/The-Voice-of-Janus/actions/artifacts/16518738156/zip > exam.zip
+      - name: Restore original pinned CPU runtime
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Protected adapter training and conservative retention exam
+        env:
+          PYTHONPATH: ${{ github.workspace }}/brain:${{ github.workspace }}/maat
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+          TOKENIZERS_PARALLELISM: 'false'
+          OMP_NUM_THREADS: '4'
+        run: python src/epistemic_plasticity_r26.py --brain brain --model original-model --maat maat --registry evidence.json --archive exam.zip --out results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-r26-quarantined-plasticity
+          path: results/
+          if-no-files-found: warn
+          retention-days: 30
