@@ -1,0 +1,105 @@
+name: VOICE R2.7 inferential intelligence
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/inferential_intelligence_r27.py'
+      - '.github/workflows/voice-inferential-intelligence-r27.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+concurrency:
+  group: voice-r27-inquiry
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 41dfe22e527af0c627868dd779b9f4801c96cacf
+          path: akinator
+          sparse-checkout: |
+            tools
+            scout_swarm
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: f40ae61237e1f97d73bd664dee13547f3361e2e6
+          path: brain
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 890a69e7b9abd8fd0886515490b4f237ada05dcf
+          path: original-model
+          sparse-checkout: models/gen0002
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Original AKINATOR worker asks and forecasts before observations
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+          TOKENIZERS_PARALLELISM: 'false'
+          OMP_NUM_THREADS: '2'
+        run: python src/inferential_intelligence_r27.py plan --akinator akinator --brain brain --model original-model --out results/plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-r27-preregistered-plan
+          path: results/plan.json
+          if-no-files-found: error
+          retention-days: 30
+  observe:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Demi_Head
+          ref: b6067cf5b4a966856b7f117f5d0869016ea7bcc5
+          path: demi
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 4ec27dd529b2be16dec245da26d16c0c627f78ef
+          path: tachyon
+          sparse-checkout: research/tachyon/chronos_native_r20.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice-r27-preregistered-plan
+          path: precommit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read actual source after plan publication and verify with FUNDAMENTUM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python src/inferential_intelligence_r27.py observe --demi demi --tachyon tachyon --plan precommit/plan.json --out results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-r27-actual-observations
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
