@@ -1,0 +1,84 @@
+name: VOICE R2.8 evidence source choice
+on:
+  push:
+    branches: [research/voice-r28-evidence-choice]
+    paths: ['src/evidence_choice_r28.py', '.github/workflows/voice-evidence-choice-r28.yml']
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: read
+concurrency:
+  group: voice-r28-evidence-choice
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 41dfe22e527af0c627868dd779b9f4801c96cacf
+          path: akinator
+          sparse-checkout: |
+            tools
+            scout_swarm
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: f40ae61237e1f97d73bd664dee13547f3361e2e6
+          path: brain
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 890a69e7b9abd8fd0886515490b4f237ada05dcf
+          path: original-model
+          sparse-checkout: models/gen0002
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Freeze original VOICE choices without access to GitHub evidence
+        run: |
+          sudo -n unshare --net --setuid "$UID" --setgid "$(id -g)" -- env -i PATH="$PATH" HOME="$HOME" GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_SHA="$GITHUB_SHA" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=2 "$(command -v python)" src/evidence_choice_r28.py plan --akinator akinator --brain brain --model original-model --out results/plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-r28-frozen-choices
+          path: results/plan.json
+          if-no-files-found: error
+          retention-days: 30
+  observe:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice-r28-frozen-choices
+          path: input
+      - name: Read at most one allowlisted record per choice and compare baselines
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python src/evidence_choice_r28.py score --plan input/plan.json --out results/result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-r28-verified-source-choice
+          path: results/result.json
+          if-no-files-found: error
+          retention-days: 30
