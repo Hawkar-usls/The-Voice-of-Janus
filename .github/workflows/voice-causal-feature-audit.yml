@@ -9,12 +9,12 @@ jobs:
   feature-audit:
     if: github.repository == 'Hawkar-usls/Janus-Demiurge' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/The-Voice-of-Janus
-          ref: c60eca790d7893c6684729595a8f66efff8b1cdf
+          ref: 5b44ca653062016afed2cea8a1b76d14cc17c988
           path: voice
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -23,6 +23,43 @@ jobs:
           ref: b6067cf5b4a966856b7f117f5d0869016ea7bcc5
           path: demi
           sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 537a54c719e73686f7f71eace9d666f8e7faaa0a
+          path: memory-registry
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: f7a53a73ca5fe45cd0c9120ed802bec94c25e4c8
+          path: projection
+          sparse-checkout: assets/hrain-registry-index.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Hrain
+          ref: d310c3dba0385d9395c42e7b288aeee37fa2fd5d
+          path: hrain
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Demi_Head
+          ref: 217b14b3448b739fbe494ff909c655781343a258
+          path: graf-bridge
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 73f187ca77aa1b24ad71f9b6316bd0b1ce846ede
+          path: central
+          sparse-checkout: |
+            tools
+            protocol
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -33,14 +70,18 @@ jobs:
           python-version: '3.11'
       - name: Fetch pinned actual negative experience
         run: curl -fsSL --max-time 30 'https://raw.githubusercontent.com/Hawkar-usls/janus-meta-registry/7265d09a9935e4238355aa325f132ba59e872f69/data/JANUS-VOICE-R2-NATIVE-EXPRESSIVE-INTELLIGENCE-2026-12-11.json' -o evidence.json
+      - name: Original HRAiN and GRAF R1.3A source-bound read-only knowledge route
+        run: python voice/src/feature_memory_route.py --registry memory-registry --projection projection --hrain hrain --bridge graf-bridge --central central --parent parent-receipt --out memory-evidence
       - name: Historical availability and feature-value audit before neural learning
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python voice/src/causal_feature_audit.py --parent parent-receipt --demi demi --registry evidence.json --out feature-evidence
+        run: python voice/src/causal_feature_audit.py --parent parent-receipt --demi demi --registry evidence.json --out feature-evidence --memory memory-evidence/memory-receipt.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: voice-feature-audit-${{ github.run_id }}
-          path: feature-evidence/
+          path: |
+            feature-evidence/
+            memory-evidence/
           if-no-files-found: warn
           retention-days: 30
