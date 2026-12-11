@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/The-Voice-of-Janus
-          ref: 71c85b9f5e6d895cd0caa9d930c557478a95d876
+          ref: c60eca790d7893c6684729595a8f66efff8b1cdf
           path: voice
           persist-credentials: false
       - uses: actions/checkout@v4
