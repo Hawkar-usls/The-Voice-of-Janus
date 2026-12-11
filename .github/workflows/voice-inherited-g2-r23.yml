@@ -1,0 +1,66 @@
+name: VOICE R2.3 inherited G2 recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/inherited_g2_r23.py'
+      - '.github/workflows/voice-inherited-g2-r23.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: voice-r23-recovery
+  cancel-in-progress: false
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: f40ae61237e1f97d73bd664dee13547f3361e2e6
+          path: brain
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 890a69e7b9abd8fd0886515490b4f237ada05dcf
+          path: original-model
+          sparse-checkout: models/gen0002
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read original public owner questions, not answers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir questions
+          for n in 39 40 44; do
+            gh api "repos/Hawkar-usls/-Terminal-for-Janus/issues/$n" > "questions/$n.json"
+          done
+      - name: Restore pinned original CPU G2 dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Execute original G2 and its base on identical owner questions
+        env:
+          PYTHONPATH: ${{ github.workspace }}/brain
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+          TOKENIZERS_PARALLELISM: 'false'
+          OMP_NUM_THREADS: '4'
+        run: python src/inherited_g2_r23.py --brain brain --model original-model --questions questions --out results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-r23-inherited-g2-review
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
