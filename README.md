@@ -55,3 +55,38 @@ The Great Pyramid preset is explicitly **illustrative/model-based** until its di
 - Generative audio systems may be used later for texture/orchestration, but exact frequency synthesis belongs to deterministic DSP.
 
 **METAPHOR != PHYSICS**
+
+## VOICE R2 — Native expressive intelligence
+
+**Status: implementation candidate · live native text and neural WAV HOLD.**  
+**Status recorded:** 2026-12-11, Europe/Kyiv. This is a dated engineering status, not a live heartbeat.
+
+The original frozen OSIRIS recitation, geometry, resonance and sonification
+remain unchanged. The new free-text edge consumes an authorized Russian
+text payload from the native computation path and uses the existing Silero
+larynx. It does not generate, translate, correct or independently authenticate
+the text. The trusted NEXUS caller must verify native trace and checkpoint
+provenance before supplying the expected request digest.
+
+- [Registry lineage, mechanisms, algorithms, gates](data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json)
+- [Free-text executor](src/free_text_voice_adapter.py)
+- [Contract tests (not a capability exam)](tests/test_free_text_voice_adapter.py)
+- [CI and runtime status](https://github.com/Hawkar-usls/The-Voice-of-Janus/actions)
+
+Run only with a trusted, locally provisioned Silero package (the model pin
+must be obtained independently via KEY; never from the request). The model
+directory must not be writable by untrusted callers.
+
+```bash
+python src/free_text_voice_adapter.py request.json \
+  --expected-request-sha "$TRUSTED_REQUEST_SHA" \
+  --model models/v5_5_ru.pt --expected-model-sha "$TRUSTED_MODEL_SHA" \
+  --out-root outputs/voice-r2 --execute
+```
+
+Result is a request-addressed directory containing a WAV and receipt.
+Replays in the same output root fail closed. An interrupted reservation
+requires explicit inspection before cleanup; no automatic playback.
+A successful render is not a speech-generation, semantic-accuracy or GS pass.
+Live NEXUS dispatch, real native token evidence, trusted model availability
+and three causal CONDUCTOR generations remain separate admission gates.
