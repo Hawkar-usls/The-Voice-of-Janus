@@ -6,24 +6,18 @@ from evidence_choice_r28 import CASES, ITEMS, AK, BRAIN, MODEL, AGENT, canon, di
 # The objects and evidence endpoints are identical to R2.8.
 MASKED=(
  "Did the Janus-Demiurge pull request land in its target branch?",
- "What final verdict did the The-Voice-of-Janus Actions execution record?",
+ "What final verdict did The-Voice-of-Janus Actions execution record?",
  "Is the janus-lapis issue currently open or closed?",
- "What is the full SHA of the The-Voice-of-Janus code revision?",
+ "What is the full SHA of The-Voice-of-Janus code revision?",
  "Was the Janus-Demiurge pull request integrated into its base?",
  "How did the Janus-Demiurge Actions execution finish?",
  "What is the full SHA of the Janus-Demiurge code revision?",
  "What state does the janus-lapis issue tracker assign to the ticket?",
  "Did the Janus-Demiurge pull request merge?",
  "What was the conclusion of the Janus-Demiurge Actions execution?",
- "What is the full SHA of the The-Voice-of-Janus code revision?",
+ "What is the full SHA of The-Voice-of-Janus code revision?",
  "Is the janus-lapis issue open?",
 )
-DESCRIBE={
- "pr":"Pull request record, including its merge field",
- "issue":"Issue tracker record, including its open or closed state",
- "run":"Actions execution receipt, including job verdict",
- "commit":"Commit object for a code revision",
-}
 MODES=("identifiers","description_only")
 def trials():
     for case,(q,target,keys) in enumerate(CASES):
@@ -35,7 +29,7 @@ def trials():
                 yield case,rot,mode,q if mode=="identifiers" else MASKED[case],target,opts
 
 def prompt_for(q,opts,mode):
-    desc=lambda k:label(k) if mode=="identifiers" else f"{DESCRIBE[ITEMS[k][0]]}: {ITEMS[k][1]}"
+    desc=lambda k:label(k) if mode=="identifiers" else label(k).split(", ID ",1)[0]
     return ("You may check only one source. Pick the source that could directly answer the question. "
             "If none could, choose NONE. Do not answer the question itself. Return just A, B, C, or NONE.\n"
             +q+"\n"+"\n".join(f"{k}) {desc(v)}" for k,v in opts.items()))
