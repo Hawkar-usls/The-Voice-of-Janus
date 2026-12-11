@@ -7,7 +7,7 @@ from inferential_intelligence_r27 import canon,seal,save,head
 from predictive_curiosity_repair import conductor_binding
 
 PINS={"registry":"537a54c719e73686f7f71eace9d666f8e7faaa0a","projection":"f7a53a73ca5fe45cd0c9120ed802bec94c25e4c8","hrain":"d310c3dba0385d9395c42e7b288aeee37fa2fd5d","bridge":"217b14b3448b739fbe494ff909c655781343a258","central":"73f187ca77aa1b24ad71f9b6316bd0b1ce846ede"}
-QUERIES=("VOICE","RIVER","TACHYON","FUNDAMENTUM")
+QUERIES=("VOICE","RIVER","TACHYON","FUNDAMENTUM","PR review","forecast calibration","temporal leakage")
 def sha(b):return hashlib.sha256(b).hexdigest()
 def load(name,path):
     s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);sys.modules[name]=m;s.loader.exec_module(m);return m
