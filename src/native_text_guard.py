@@ -18,6 +18,17 @@ def allowed_tokens(prefix, remaining):
     state = decoder.getstate()
     allowed = []
     for token in range(256):
+        # Some incremental decoders defer rejecting a forbidden second byte.
+        if len(state[0]) == 1:
+            first = state[0][0]
+            if first == 0xe0 and not 0xa0 <= token <= 0xbf:
+                continue
+            if first == 0xed and not 0x80 <= token <= 0x9f:
+                continue
+            if first == 0xf0 and not 0x90 <= token <= 0xbf:
+                continue
+            if first == 0xf4 and not 0x80 <= token <= 0x8f:
+                continue
         decoder.setstate(state)
         try:
             decoder.decode(bytes([token]), final=False)
