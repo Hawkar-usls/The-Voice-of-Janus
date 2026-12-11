@@ -41,7 +41,9 @@ def tensor_hash(model):
     h = hashlib.sha256()
     for name, v in sorted(model.state_dict().items()):
         h.update(name.encode())
-        h.update(v.detach().cpu().contiguous().numpy().tobytes())
+        h.update(str(v.dtype).encode())
+        h.update(str(tuple(v.shape)).encode())
+        h.update(bytes(v.detach().cpu().contiguous().reshape(-1).view(torch.uint8).tolist()))
     return h.hexdigest()
 
 
