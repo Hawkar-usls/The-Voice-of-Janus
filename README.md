@@ -148,3 +148,30 @@ R2.8 uses the original frozen AKINATOR Scout to estimate probabilities before ob
 
 - [Implementation](src/causal_curiosity_r28.py)
 - [Evidence registry](data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json)
+
+## VOICE R2.9 — Predictive curiosity / live Conductor
+
+**Evidence date:** 2026-12-11 (Kyiv). **Status:** [live CONDUCTOR parent run](https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/48783418405) started; VOICE child execution not yet verified.
+
+| Milestone | Evidence |
+|---|---|
+| R2.8 | [Actual run](https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48782135228): four valid probability reports; adaptive HOLD (tie), fixed observation verified; Brier .64 on one observation |
+| R2.9 code / workflow CI | [PASS](https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48783252968) / [PASS](https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48783369655); not a training pass |
+| Existing CONDUCTOR | [Pinned child call in main](https://github.com/Hawkar-usls/Janus-Demiurge/commit/94d3ce993e8594f46bd1e09295e6c24816ac1910); requires a successful same-run native cycle receipt |
+| KEY / Copilot | [25 tests and actual read-only preflight](https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/48783534377): HOLD_BILLING_AND_ROWAN; read credential unavailable, no provider call |
+| Candidate weights / NIMB / independent EGO | HOLD until measured and admitted |
+
+R2.9 trains only a quarantined original G2 LoRA candidate using five
+real historical API observations, then precommits binary conditional
+probabilities before four new actual field reads on a second runner.
+MAAT numerical protection, parent-KL, candidate save/reload and parent
+restoration are required. This tiny diagnostic does not demonstrate
+causal knowledge value, cost-optimal selection, free speech or GS.
+The live caller is one owner-requested push plus a manual opt-in,
+not a new scheduler or automatic repeating training loop. KEY planning
+does not grant external provider execution; the existing expired
+one-shot Copilot proof is not renewed by code. No production promotion.
+
+- [Original organ child implementation](src/predictive_curiosity_r29.py)
+- [Reusable workflow](.github/workflows/voice-predictive-curiosity-r29.yml)
+- [Versioned research evidence](data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json)
