@@ -38,12 +38,12 @@ def main():
         reads.append({"path":name,"endpoint":endpoint,"sha256":sha(b),"bytes":len(b),"wall_ns":time.monotonic_ns()-t})
         return json.loads(b),reads[-1]
     def attest(row,source):
-        obs=row["y"]==1
+        obs={"created_at":row["created_raw"],"merged_at":row["merged_raw"]}
         evidence={"kind":"source_receipt","origin":"github_api_read","retrieved":True,
             "source_locator":"https://api.github.com/"+source["endpoint"],"freshness":"current",
             "observed_value":obs,"raw_sha256":source["sha256"]}
         case={"schema":gate.CASE_SCHEMA,"case_id":str(row["n"]),"claim_type":gate.CURRENT_STATE,
-              "claim":"retrospective merge-within-seven-days computed from current API timestamps","claimed_value":obs,"evidence":[evidence]}
+              "claim":"timestamp fields actually observed in current GitHub response; not a historical snapshot","claimed_value":obs,"evidence":[evidence]}
         c=fg.assess_commit_case({"schema":fg.COMMIT_CASE_SCHEMA,"case_id":str(row["n"]),"candidate_manifest":["api"],
                 "witness_ledger":[{"candidate_id":"api","terminal":"retained","provenance":evidence,"material":True,"epistemic_case":case}],"proposed_commit_id":"api"})
         assert c["definitive_claim_permitted"]
@@ -64,7 +64,7 @@ def main():
             if type(user.get("id")) is not int:continue
             pool[n]={"n":n,"created":created.isoformat(),"landmark":(created+D).isoformat(),
                      "deadline":(created+7*D).isoformat(),"author":user["id"],
-                     "y":int(merged is not None and merged<=created+7*D),"source":source}
+                     "created_raw":x["created_at"],"merged_raw":x.get("merged_at"),"y":int(merged is not None and merged<=created+7*D),"source":source}
         if not items or date(items[-1]["created_at"])<TRAIN_START:break
     # Selection is deterministic on dates/number, never on future y.
     train=sorted((x for x in pool.values() if date(x["created"])<TRAIN_END),key=lambda x:(x["created"],x["n"]))[-64:]
@@ -88,7 +88,9 @@ def main():
         unknown=len(reviews)==100 or any(not r.get("submitted_at") and r.get("state")!="PENDING" for r in reviews)
         x["review_seen"]=None if unknown else int(bool(before))
         x["review_source"]=source
-        x["label_gate"]=attest(x,x["source"])
+        x["timestamp_gate"]=attest(x,x["source"])
+        # Recompute label separately, not a claim of independent causal truth.
+        assert x["y"]==int(x["merged_raw"] is not None and date(x["merged_raw"])<=date(x["deadline"]))
     if any(x["review_seen"] is None for x in train+test):
         finish("HOLD_UNKNOWN_REVIEW_COVERAGE",{"rows":train+test});return
     base=(sum(x["y"] for x in train)+1)/(len(train)+2)
