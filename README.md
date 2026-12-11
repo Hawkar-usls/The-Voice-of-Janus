@@ -137,3 +137,14 @@ training, audio execution or GS award.
 
 - [R2.4 code](src/semantic_grounding_r24.py)
 - [Evidence and limitations](data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json)
+
+## VOICE R2.8 — Causal curiosity
+
+**Status:** R2.7 source observations complete; R2.8 bounded active-query pilot queued at recording (2026-12-11, Kyiv). [Live Actions status](https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48782135228).
+
+R2.7 generated four recognizable questions, but none met the strict routing grammar. Four operator-addressed reads succeeded; all forecasts were UNKNOWN. No neural forecast was scored.
+
+R2.8 uses the original frozen AKINATOR Scout to estimate probabilities before observations. A unique entropy-ranked choice is compared to a fixed first query at equal one-request budgets. Ties or malformed estimates remain HOLD. Only the selected union is read, and original FUNDAMENTUM verifies the bounded API field. The experiment reports actual request latency, byte count and planning CPU cost. Subjective entropy is not calibrated causal utility. Operator supplies the menu; independent EGO, KEY, I0, live CONDUCTOR and durable NIMB remain HOLD. No weight updates or GS.
+
+- [Implementation](src/causal_curiosity_r28.py)
+- [Evidence registry](data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json)
