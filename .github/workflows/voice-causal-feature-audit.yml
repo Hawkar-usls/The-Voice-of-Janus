@@ -1,0 +1,46 @@
+name: VOICE causal feature evidence audit
+on:
+  workflow_call:
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  feature-audit:
+    if: github.repository == 'Hawkar-usls/Janus-Demiurge' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/The-Voice-of-Janus
+          ref: main
+          path: voice
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Demi_Head
+          ref: b6067cf5b4a966856b7f117f5d0869016ea7bcc5
+          path: demi
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: janus-demiurge-conductor-${{ github.run_id }}
+          path: parent-receipt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned actual negative experience
+        run: curl -fsSL --max-time 30 'https://raw.githubusercontent.com/Hawkar-usls/janus-meta-registry/7265d09a9935e4238355aa325f132ba59e872f69/data/JANUS-VOICE-R2-NATIVE-EXPRESSIVE-INTELLIGENCE-2026-12-11.json' -o evidence.json
+      - name: Historical availability and feature-value audit before neural learning
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python voice/src/causal_feature_audit.py --parent parent-receipt --demi demi --registry evidence.json --out feature-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-feature-audit-${{ github.run_id }}
+          path: feature-evidence/
+          if-no-files-found: warn
+          retention-days: 30
