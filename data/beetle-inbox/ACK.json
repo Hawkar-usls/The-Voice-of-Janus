@@ -1,10 +1,10 @@
 {
-  "acknowledged_at": "2026-12-12T03:43:41.706776Z",
-  "batch_id": "c51cf277d14b0d128f80",
-  "last_sequence": 8,
+  "acknowledged_at": "2026-12-12T20:05:25.727838Z",
+  "batch_id": "685d6d1fdbbc0c892208",
+  "last_sequence": 9,
   "schema": "janus.beetle.inbox_ack.v1",
   "scientific_authority_delta": 0,
-  "sha256": "bffaed1392575d90d1e744491c5c7e99119a9f2df8fb8c527f355d92283905d0",
+  "sha256": "ef52b7182e99a3404c01946f5d379ce8b3404ea4e1c4433455e06eb61c0408f3",
   "status": "INBOX_DURABLE_UNVERIFIED__NOT_RUNTIME_CONSUMPTION",
   "target_repository": "Hawkar-usls/The-Voice-of-Janus"
 }
