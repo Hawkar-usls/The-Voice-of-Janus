@@ -1,3 +1,4 @@
+# Re-run on main to collect authentic inherited G2 output; no model promotion.
 name: VOICE R2.3 inherited G2 recovery
 on:
   push:
