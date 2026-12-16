@@ -1,0 +1,61 @@
+name: JANUS Lapis x Voice dual audio evidence
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lapis-voice-dual-audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: janus-lapis-voice-dual-audio
+  cancel-in-progress: false
+jobs:
+  dual-audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: voice
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-lapis
+          path: lapis
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Render independent Lapis sonification and existing Voice acoustic renderer
+        run: |
+          mkdir -p results
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          payload={"schema":"janus.voice.lapis_dual_audio_input.v1","source":"verified workflow input","status":"EXPERIMENTAL","signals":{"g2_workflow":"SUCCESS","semantic_verdict":"HOLD","native_speech_verified":False}}
+          Path("results/source.json").write_text(json.dumps(payload,sort_keys=True,ensure_ascii=False)+"\n")
+          PY
+          python lapis/tools/lapis_converter.py json-to-sound results/source.json -o results/lapis_sonification.wav
+          python voice/src/voice_of_janus.py voice/presets/great_pyramid_kings_chamber.example.json --out results/voice_acoustic_preset.wav --receipt results/voice_acoustic_receipt.json
+      - name: Verify both audio products and record explicit evidence boundaries
+        run: |
+          python - <<'PY'
+          import hashlib,json,wave
+          from pathlib import Path
+          root=Path("results")
+          outputs={}
+          for name in ("lapis_sonification.wav","voice_acoustic_preset.wav"):
+              p=root/name
+              with wave.open(str(p),"rb") as w:
+                  assert w.getnframes()>0 and w.getnchannels()==1 and w.getsampwidth()==2
+                  outputs[name]={"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"frames":w.getnframes(),"sample_rate":w.getframerate()}
+          receipt={"schema":"janus.voice.lapis_dual_audio_receipt.v1","status":"TWO_AUDIO_LANES_VERIFIED_NOT_NEURAL_SPEECH","source_sha256":hashlib.sha256((root/"source.json").read_bytes()).hexdigest(),"outputs":outputs,"boundaries":{"lapis_is_data_sonification":True,"voice_is_acoustic_preset_not_silero":True,"native_model_text_synthesized":False,"semantic_verdict":"HOLD","automatic_playback":False,"model_weights_modified":False}}
+          (root/"dual_audio_receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
+          print(json.dumps(receipt))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lapis-voice-dual-audio-evidence
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
